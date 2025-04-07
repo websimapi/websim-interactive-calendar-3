@@ -1,0 +1,521 @@
+body {
+    font-family: 'Arial', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #f0f0f0;
+    margin: 0;
+}
+
+.calendar-container {
+    width: 90%;
+    max-width: 1200px; /* Adjust for TV screens */
+    background-color: #fff;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 30px;
+    background-color: #4a90e2;
+    color: #fff;
+}
+
+.calendar-header h2 {
+    margin: 0;
+    font-size: 2em; /* Larger for TV */
+}
+
+.calendar-header button {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 3em; /* Larger for TV */
+    cursor: pointer;
+    padding: 5px 15px;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+}
+
+.calendar-header button:hover,
+.calendar-header button:focus {
+    background-color: rgba(255, 255, 255, 0.2);
+    outline: none;
+}
+
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    padding: 10px 0;
+    background-color: #f7f7f7;
+    border-bottom: 1px solid #eee;
+}
+
+.day-header {
+    font-weight: bold;
+    color: #555;
+    padding: 15px 0; /* Increased padding */
+    font-size: 1.5em; /* Larger for TV */
+}
+
+.calendar-body {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px; /* Add gap between days */
+    padding: 15px; /* Add padding around the body */
+    flex-grow: 1; /* Allow body to grow */
+    min-height: 50vh; /* Ensure minimum height for better TV view */
+}
+
+.calendar-day {
+    position: relative; /* For positioning the day number */
+    border: 1px solid #eee;
+    padding: 10px; /* Base padding */
+    padding-top: 30px; /* Make space for the day number */
+    aspect-ratio: 1 / 1; /* Make cells square-ish */
+    text-align: left; /* Align content left */
+    font-size: 1.2em; /* Larger text */
+    cursor: pointer;
+    transition: background-color 0.3s, border-color 0.3s;
+    overflow: hidden; /* Hide overflow content */
+    display: flex; /* Use flex for content alignment */
+    flex-direction: column; /* Stack content vertically */
+}
+
+.calendar-day span {
+    position: absolute; /* Position day number */
+    top: 5px;
+    right: 5px;
+    font-weight: bold;
+    font-size: 1.5em; /* Larger day number */
+    color: #333;
+}
+
+.calendar-day.other-month {
+    background-color: #f9f9f9;
+    color: #ccc;
+}
+
+.calendar-day.other-month span {
+    color: #ccc;
+}
+
+.calendar-day.today {
+    background-color: #e3f2fd;
+    border-color: #4a90e2;
+}
+
+.calendar-day.selected {
+    background-color: #4a90e2;
+    color: #fff;
+    border-color: #1e6dbf;
+}
+.calendar-day.selected span {
+    color: #fff;
+}
+
+.calendar-day:hover,
+.calendar-day:focus {
+    background-color: #eef;
+    outline: 2px solid #4a90e2; /* Highlight focus */
+}
+
+.calendar-footer {
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #eee;
+    background-color: #f7f7f7;
+}
+
+.calendar-footer button {
+    padding: 15px 30px; /* Larger buttons */
+    font-size: 1.5em; /* Larger text */
+    cursor: pointer;
+    border-radius: 8px;
+    border: none;
+    transition: background-color 0.3s;
+}
+
+#speak-date {
+    background-color: #67c23a;
+    color: white;
+}
+#speak-date:hover, #speak-date:focus {
+    background-color: #5cb85c;
+    outline: none;
+}
+#speak-date:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+
+#voice-command {
+    background-color: #f56c6c;
+    color: white;
+    font-size: 2em; /* Make mic icon larger */
+    padding: 10px 20px;
+}
+#voice-command:hover, #voice-command:focus {
+    background-color: #e55a5a;
+    outline: none;
+}
+#voice-command.listening {
+    background-color: #ff9999; /* Indicate listening state */
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+
+#selected-date-info {
+    padding: 20px 30px;
+    font-size: 1.6em; /* Larger text */
+    min-height: 60px; /* Ensure space */
+    background-color: #e9ecef;
+    text-align: center;
+    color: #333;
+}
+
+#voice-status {
+    padding: 10px 30px;
+    font-size: 1.2em;
+    text-align: center;
+    color: #888;
+    min-height: 30px;
+}
+
+
+/* Basic responsiveness */
+@media (max-width: 768px) {
+    .calendar-container {
+        width: 95%;
+        border-radius: 10px;
+    }
+    .calendar-header h2 {
+        font-size: 1.5em;
+    }
+    .calendar-header button {
+        font-size: 2em;
+    }
+    .day-header {
+        font-size: 1em;
+        padding: 10px 0;
+    }
+    .calendar-day {
+        font-size: 0.9em;
+        padding-top: 25px;
+    }
+    .calendar-day span {
+       font-size: 1em;
+    }
+     .calendar-footer button {
+        padding: 10px 20px;
+        font-size: 1.2em;
+    }
+    #selected-date-info {
+        font-size: 1.2em;
+        padding: 15px 20px;
+    }
+     #voice-status {
+        font-size: 1em;
+        padding: 5px 20px;
+    }
+}
+
+body {
+    font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif; /* Modern fonts */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #282c34; /* Darker background */
+    color: #abb2bf; /* Softer text color */
+    margin: 0;
+    -webkit-tap-highlight-color: transparent; /* Disable tap highlight on touch devices */
+}
+
+.calendar-container {
+    width: 95%; /* Slightly wider for TV */
+    max-width: 1400px; /* Increased max-width */
+    height: 90vh; /* Use viewport height */
+    background-color: #3a3f4b; /* Darker container */
+    border-radius: 20px; /* More rounded */
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px 40px; /* Increased padding */
+    background-color: #61afef; /* Brighter blue header */
+    color: #282c34; /* Dark text on header */
+    flex-shrink: 0; /* Prevent header from shrinking */
+}
+
+.calendar-header h2 {
+    margin: 0;
+    font-size: 2.8em; /* Larger font for TV */
+    font-weight: 600;
+}
+
+.calendar-header button {
+    background: none;
+    border: none;
+    color: #282c34; /* Dark arrows */
+    font-size: 3.5em; /* Larger arrows */
+    cursor: pointer;
+    padding: 5px 20px;
+    border-radius: 10px;
+    transition: background-color 0.2s ease-in-out, transform 0.1s ease;
+}
+
+.calendar-header button:hover,
+.calendar-header button:focus {
+    background-color: rgba(40, 44, 52, 0.2); /* Darker hover */
+    outline: none;
+}
+.calendar-header button:active {
+    transform: scale(0.95); /* Click feedback */
+}
+
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    padding: 15px 0; /* Increased padding */
+    background-color: #4b5263; /* Slightly different grid background */
+    border-bottom: 1px solid #282c34;
+    flex-shrink: 0; /* Prevent grid from shrinking */
+}
+
+.day-header {
+    font-weight: 600; /* Bolder */
+    color: #c6cddb; /* Lighter header text */
+    padding: 18px 0; /* Increased padding */
+    font-size: 1.8em; /* Larger font */
+}
+
+.calendar-body {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-auto-rows: 1fr; /* Make rows fill available space */
+    gap: 8px; /* Slightly larger gap */
+    padding: 20px; /* Increased padding */
+    flex-grow: 1; /* Allow body to fill space */
+    overflow-y: auto; /* Allow scrolling if content overflows (less likely now) */
+}
+
+.calendar-day {
+    position: relative;
+    border: 2px solid transparent; /* Use border for focus/selection */
+    border-radius: 10px; /* Rounded days */
+    padding: 15px; /* Base padding */
+    padding-top: 40px; /* More space for day number */
+    text-align: left;
+    font-size: 1.4em; /* Larger base text */
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background-color: #454c5a; /* Day background */
+    color: #d1d8e0; /* Day text color */
+    min-height: 80px; /* Ensure minimum height */
+}
+.calendar-day:focus {
+    outline: none; /* Remove default outline */
+    border-color: #e5c07b; /* Yellow focus border */
+    box-shadow: 0 0 0 3px rgba(229, 192, 123, 0.5); /* Focus glow */
+}
+
+
+.calendar-day span.day-number { /* Target the span specifically */
+    position: absolute;
+    top: 8px; /* Adjust position */
+    right: 12px; /* Adjust position */
+    font-weight: bold;
+    font-size: 1.8em; /* Larger day number */
+    color: #abb2bf; /* Softer number color */
+}
+
+.calendar-day.other-month {
+    background-color: #3a3f4b; /* Dimmer background */
+    color: #7f8b9a; /* Dimmer text */
+    cursor: default;
+    pointer-events: none; /* Make non-interactive */
+}
+
+.calendar-day.other-month span.day-number {
+    color: #7f8b9a; /* Dimmer number */
+}
+
+.calendar-day.today {
+    background-color: #525968; /* Subtle today background */
+    border-color: #98c379; /* Green border for today */
+}
+.calendar-day.today span.day-number {
+    color: #98c379; /* Green number for today */
+}
+
+.calendar-day.selected {
+    background-color: #61afef; /* Selected background (same as header) */
+    color: #282c34; /* Dark text on selected */
+    border-color: #e5c07b; /* Yellow border when selected */
+    font-weight: bold;
+}
+.calendar-day.selected span.day-number {
+    color: #282c34; /* Dark number on selected */
+}
+
+.calendar-day:not(.other-month):hover {
+    background-color: #505869; /* Hover background */
+    border-color: #7a8499;
+}
+
+
+.calendar-footer {
+    padding: 25px 40px; /* Increased padding */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #282c34;
+    background-color: #4b5263; /* Match grid header */
+    flex-shrink: 0; /* Prevent footer from shrinking */
+}
+
+.calendar-footer button {
+    padding: 18px 35px; /* Larger buttons */
+    font-size: 1.7em; /* Larger text */
+    cursor: pointer;
+    border-radius: 10px;
+    border: none;
+    transition: background-color 0.2s ease-in-out, transform 0.1s ease;
+    font-weight: 500;
+}
+.calendar-footer button:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(97, 175, 239, 0.5); /* Focus glow */
+}
+.calendar-footer button:active {
+    transform: scale(0.98); /* Click feedback */
+}
+
+
+#speak-date {
+    background-color: #98c379; /* Green */
+    color: #282c34;
+}
+#speak-date:hover:not(:disabled) {
+    background-color: #a6d18c;
+}
+#speak-date:disabled {
+    background-color: #5f6a7d; /* Disabled color */
+    color: #9da5b3;
+    cursor: not-allowed;
+}
+
+
+#voice-command {
+    background-color: #e06c75; /* Red */
+    color: #282c34;
+    font-size: 2.2em; /* Larger mic icon */
+    padding: 12px 25px;
+}
+#voice-command:hover {
+    background-color: #ea828a;
+}
+#voice-command.listening {
+    background-color: #f09aa1; /* Lighter red when listening */
+    animation: pulse 1.2s infinite ease-in-out;
+}
+#voice-command:disabled {
+     background-color: #5f6a7d; /* Disabled color */
+    color: #9da5b3;
+    cursor: not-allowed;
+    animation: none;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(224, 108, 117, 0.4); }
+    70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(224, 108, 117, 0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(224, 108, 117, 0); }
+}
+
+
+#selected-date-info {
+    padding: 25px 40px;
+    font-size: 1.8em; /* Larger text */
+    min-height: 65px;
+    background-color: #323842; /* Slightly darker info area */
+    text-align: center;
+    color: #c6cddb; /* Lighter info text */
+    flex-shrink: 0; /* Prevent shrinking */
+    line-height: 1.4;
+}
+
+#voice-status {
+    padding: 12px 40px;
+    font-size: 1.3em; /* Larger status text */
+    text-align: center;
+    color: #8892a1; /* Softer status text */
+    min-height: 35px;
+    background-color: #323842;
+    border-top: 1px dashed #4b5263;
+    flex-shrink: 0; /* Prevent shrinking */
+}
+
+
+/* Basic responsiveness for smaller screens (though primary target is large) */
+@media (max-width: 768px) {
+    body {
+        align-items: flex-start; /* Allow scrolling on small screens */
+        padding-top: 10px;
+    }
+    .calendar-container {
+        width: 98%;
+        height: auto; /* Allow height to adjust */
+        min-height: 95vh;
+        border-radius: 10px;
+    }
+    .calendar-header { padding: 15px 20px; }
+    .calendar-header h2 { font-size: 1.8em; }
+    .calendar-header button { font-size: 2.5em; padding: 0 15px; }
+    .calendar-grid { padding: 10px 0; }
+    .day-header { font-size: 1.1em; padding: 10px 0; }
+    .calendar-body { padding: 10px; gap: 4px; }
+    .calendar-day {
+        font-size: 1em;
+        padding: 8px;
+        padding-top: 30px;
+        min-height: 60px;
+        border-radius: 6px;
+     }
+    .calendar-day span.day-number { font-size: 1.2em; top: 4px; right: 6px;}
+     .calendar-footer { padding: 15px 20px; }
+     .calendar-footer button { padding: 12px 25px; font-size: 1.3em; }
+     #voice-command { font-size: 1.8em; padding: 8px 18px; }
+    #selected-date-info { font-size: 1.3em; padding: 15px 20px; min-height: 50px; }
+     #voice-status { font-size: 1em; padding: 8px 20px; min-height: 25px; }
+}
+
