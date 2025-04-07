@@ -1,3 +1,5 @@
+import { initializeTTS, speak, cancelSpeech, getDayWithOrdinal, updateSpeakButtonState as updateTTSButtonState } from './tts.js';
+
 const monthYearElement = document.getElementById('month-year');
 const calendarBody = document.getElementById('calendar-body');
 const prevMonthButton = document.getElementById('prev-month');
@@ -10,8 +12,6 @@ const voiceStatus = document.getElementById('voice-status');
 let currentDate = new Date();
 let selectedDate = null;
 let recognition = null; // SpeechRecognition instance
-let synth = window.speechSynthesis; // SpeechSynthesis instance
-let isSpeaking = false; // Flag to prevent overlaps
 
 // --- Core Calendar Logic ---
 
@@ -73,7 +73,7 @@ function renderCalendar(date) {
     }
 
     updateSelectedDateInfo();
-    updateSpeakButtonState();
+    updateTTSButtonState(speakDateButton, selectedDate);
 }
 
 function createDayElement(day, month, year, classList = [], dateObj = null) {
@@ -121,7 +121,7 @@ function selectDate(element, dateObj, announce = true) {
     selectedDate = dateObj;
 
     updateSelectedDateInfo(announce);
-    updateSpeakButtonState();
+    updateTTSButtonState(speakDateButton, selectedDate);
 
     // Don't auto-focus on click, but allow programmatic focus
     // element.focus();
@@ -133,8 +133,7 @@ function updateSelectedDateInfo(announce = true) {
         const dateString = selectedDate.toLocaleDateString('en-US', options);
         selectedDateInfo.textContent = `Selected: ${dateString}`;
         if (announce) {
-             // Announce selection change softly
-            speak(`Selected ${dateString}`, true); // Use true for non-interrupting speech
+             speak(`Selected ${dateString}`, true); // Use true for non-interrupting speech
         }
     } else {
         selectedDateInfo.textContent = 'Click or tap a date to select it. Use arrow keys to navigate.';
@@ -143,10 +142,7 @@ function updateSelectedDateInfo(announce = true) {
 
 // --- Navigation ---
 function navigateMonth(offset) {
-    // Cancel any ongoing speech before navigating
-    if (synth.speaking) {
-        synth.cancel();
-    }
+    cancelSpeech();
     currentDate.setMonth(currentDate.getMonth() + offset);
     // Clear selection when changing month view
     selectedDate = null;
@@ -161,80 +157,14 @@ function navigateMonth(offset) {
 prevMonthButton.addEventListener('click', () => navigateMonth(-1));
 nextMonthButton.addEventListener('click', () => navigateMonth(1));
 
-// --- Text-to-Speech (TTS) ---
-
-function speak(text, gentle = false) {
-    if (!synth || isSpeaking) return; // Don't speak if disabled or already speaking
-
-     if (synth.speaking && !gentle) {
-        synth.cancel(); // Stop previous utterance if not gentle
-     }
-
-     // Check again after potential cancel
-     if (synth.speaking) return;
-
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US';
-    utterance.rate = 0.95; // Slightly slower for clarity
-    utterance.pitch = 1.0;
-
-    isSpeaking = true;
-    utterance.onend = () => {
-        isSpeaking = false;
-        console.log("Speech finished.");
-    };
-    utterance.onerror = (event) => {
-        isSpeaking = false;
-        console.error("SpeechSynthesis Error:", event.error);
-        // Provide feedback to user if needed
-        if (event.error !== 'interrupted' && event.error !== 'canceled') {
-             voiceStatus.textContent = "Sorry, couldn't speak the date.";
-        }
-    };
-
-    console.log("Speaking:", text);
-    try {
-        synth.speak(utterance);
-    } catch (e) {
-        isSpeaking = false;
-        console.error("Error calling synth.speak:", e);
-        voiceStatus.textContent = "Speech error.";
-    }
-}
-
-
+// --- Event Listener for Speak Date Button ---
 speakDateButton.addEventListener('click', () => {
-    if (selectedDate && synth) {
+    if (selectedDate) {
         const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-        const dateString = selectedDate.toLocaleDateString('en-US', options);
-        // Pronunciation helper
         const pronunciation = `${selectedDate.toLocaleString('en-US', { weekday: 'long' })}, ${selectedDate.toLocaleString('en-US', { month: 'long' })} ${getDayWithOrdinal(selectedDate.getDate())}, ${selectedDate.getFullYear()}.`;
-
         speak(pronunciation);
     }
 });
-
-function getDayWithOrdinal(d) {
-    if (d > 3 && d < 21) return d + 'th';
-    switch (d % 10) {
-        case 1: return d + "st";
-        case 2: return d + "nd";
-        case 3: return d + "rd";
-        default: return d + "th";
-    }
-}
-
-function updateSpeakButtonState() {
-    speakDateButton.disabled = !selectedDate || !synth;
-     if (!synth) {
-         console.warn("Speech Synthesis not supported in this browser.");
-         speakDateButton.title = "Speech Synthesis not supported";
-     } else {
-          speakDateButton.title = selectedDate ? "Speak the selected date" : "Select a date first";
-     }
-}
-
 
 // --- Voice Recognition (VTT) ---
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -248,10 +178,7 @@ if (SpeechRecognition) {
 
     voiceCommandButton.addEventListener('click', () => {
         if (recognition && !voiceCommandButton.classList.contains('listening')) {
-            // Stop any current speech before listening
-            if (synth.speaking) {
-                 synth.cancel();
-            }
+            cancelSpeech();
             try {
                 recognition.start();
                 voiceStatus.textContent = 'Listening...';
@@ -303,7 +230,6 @@ if (SpeechRecognition) {
          console.log('Recognition ended.');
     };
 
-
     recognition.onerror = (event) => {
         console.error('Speech recognition error:', event.error);
         let errorMsg = `Error: ${event.error}`;
@@ -334,7 +260,6 @@ if (SpeechRecognition) {
         }
         voiceCommandButton.setAttribute('aria-label', 'Activate Voice Command');
     };
-
 } else {
     console.warn("Speech Recognition not supported in this browser.");
     voiceCommandButton.disabled = true;
@@ -366,7 +291,7 @@ function handleVoiceCommand(command) {
                 // Already in the correct view
                 const dayElement = calendarBody.querySelector(`.calendar-day[data-day="${date.getDate()}"]:not(.other-month)`);
                 if (dayElement) {
-                    selectDate(dayElement, date); // Announce handled by selectDate
+                    selectDate(dayElement, date); 
                     dayElement.focus(); // Focus the selected date
                 } else {
                      const msg = `Could not find day ${date.getDate()} in the current view.`;
@@ -383,7 +308,7 @@ function handleVoiceCommand(command) {
                  setTimeout(() => {
                       const dayElement = calendarBody.querySelector(`.calendar-day[data-day="${date.getDate()}"]:not(.other-month)`);
                       if (dayElement) {
-                            selectDate(dayElement, date); // Announce handled by selectDate
+                            selectDate(dayElement, date); 
                             dayElement.focus(); // Focus the selected date
                       } else {
                            const msg = `Navigated, but could not find day ${date.getDate()}.`;
@@ -394,7 +319,6 @@ function handleVoiceCommand(command) {
                       }
                  }, 200); // Slightly longer delay to allow rendering and speech queue
             }
-
         } else {
              const msg = `Sorry, I couldn't understand the date in "${command}". Please try saying the month and day, like 'select July 4th'.`;
              voiceStatus.textContent = msg;
@@ -436,16 +360,13 @@ function handleVoiceCommand(command) {
                   }
               }, 200);
          }
-    }
-    else {
+    } else {
         const msg = `Unknown command: "${command}". Try commands like 'next month', 'select July 4th', or 'speak date'.`;
         voiceStatus.textContent = msg;
-        speak(msg, true); // Speak gently as it's just feedback
+        speak(msg, true); 
     }
 }
 
-
-// Improved date parsing - still basic but handles more cases
 function parseDateFromCommand(command) {
     const monthNames = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
     let day = null;
@@ -483,7 +404,6 @@ function parseDateFromCommand(command) {
          command = command.replace(dayMatch[0], '').trim();
     }
 
-
      // Match year (4 digits) - check remaining string
     const yearMatch = command.match(/\b(\d{4})\b/);
      if (yearMatch) {
@@ -505,7 +425,6 @@ function parseDateFromCommand(command) {
          // }
      }
 
-
     if (day !== null && month !== -1 && day > 0 && day <= 31) { // Basic validation
         const daysInParsedMonth = new Date(year, month + 1, 0).getDate();
         if (day <= daysInParsedMonth) {
@@ -521,7 +440,6 @@ function parseDateFromCommand(command) {
      console.warn(`Could not parse valid date from: "${command}" - Result: d=${day}, m=${month}, y=${year}`);
     return null;
 }
-
 
 // --- Keyboard Navigation ---
 calendarBody.addEventListener('keydown', (e) => {
@@ -594,10 +512,13 @@ calendarBody.addEventListener('keydown', (e) => {
 });
 
 // --- Initial Setup ---
+initializeTTS(voiceStatus); // Initialize TTS module
 renderCalendar(currentDate);
-// Ensure initial focus is reasonable, e.g., the first day or today if visible
+// Ensure initial focus is reasonable
 setTimeout(() => {
     const todayElement = calendarBody.querySelector('.today');
     const firstDay = calendarBody.querySelector('.calendar-day:not(.other-month)');
     (todayElement || firstDay)?.focus();
+    // Update button state after initial render and potential selection
+    updateTTSButtonState(speakDateButton, selectedDate);
 }, 100);
